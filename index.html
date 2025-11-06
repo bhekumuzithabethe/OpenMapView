@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>OpenStreetMap with Clustering & Heatmap</title>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- MarkerCluster Plugin -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+  <!-- Leaflet Heatmap Plugin -->
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script>
+    // STEP 2: Initialize Map
+    const map = L.map('map').setView([-33.9249, 18.4241], 10); // Johannesburg, SA
+
+    // Add OSM Tile Layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // STEP 3: Sample Marker Data (lat, lon)
+    // Step 3: Generate 100 random coordinates near Cape Town
+    const markerData = [];
+    for (let i = 0; i < 100; i++) {
+      const lat = -33.9249 + (Math.random() - 0.5) * 0.1; // ~10km radius
+      const lng = 18.4241 + (Math.random() - 0.5) * 0.1;
+      markerData.push([lat, lng]);
+    }
+
+    // STEP 4: Marker Clustering
+    const markers = L.markerClusterGroup();
+
+    markerData.forEach(coord => {
+      const marker = L.marker(coord).bindPopup(`Location: ${coord}`);
+      markers.addLayer(marker);
+    });
+
+    map.addLayer(markers);
+
+    // STEP 5: Heatmap Layer
+    const heat = L.heatLayer(markerData, {
+      radius: 40,
+      blur: 10,
+      maxZoom: 17,
+    }).addTo(map);
+  </script>
+</body>
+</html>
